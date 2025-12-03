@@ -15,7 +15,7 @@ import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "./ui/checkbox";
 import { useTableContext } from "./table-context";
-import { ChevronsUpDownIcon, ChevronUpIcon, FileCode2Icon } from "lucide-react";
+import { ArrowUpDownIcon, ArrowUpIcon, FileCode2Icon } from "lucide-react";
 import {
   Empty,
   EmptyDescription,
@@ -54,10 +54,11 @@ export function DataTable<TData>({
         {table.getHeaderGroups().map((headerGroup) => (
           <TableRow
             key={headerGroup.id}
-            className="bg-[#f7f7f7] text-[#344054] font-bold sticky top-0"
+            className="font-bold border-none [&>th:first-child]:rounded-l-md [&>th]:text-gray-700
+            [&>th:last-child]:rounded-r-md [&>th]:py-2.5 [&>th]:bg-[#f7f7f7] [&>th]:px-4"
           >
             {enableSelection ? (
-              <TableHead className="bg-slate-100">
+              <TableHead>
                 <span className="flex items-center">
                   <Checkbox
                     checked={
@@ -80,7 +81,7 @@ export function DataTable<TData>({
                 return (
                   <TableHead
                     key={header.id}
-                    className="text-base whitespace-nowrap"
+                    className="text-base whitespace-nowrap font-semibold"
                   >
                     {header.column.columnDef.enableSorting ? (
                       <Button
@@ -94,7 +95,7 @@ export function DataTable<TData>({
                             );
                           }
                         }}
-                        className="px-0 gap-1 text-sm whitespace-nowrap"
+                        className="p-0! gap-1 text-sm whitespace-nowrap size-auto cursor-pointer"
                       >
                         {header.isPlaceholder
                           ? null
@@ -103,14 +104,11 @@ export function DataTable<TData>({
                               header.getContext()
                             )}
                         {!isAsc && !isDesc ? (
-                          <ChevronsUpDownIcon size={16} />
+                          <ArrowUpDownIcon size={16} />
                         ) : (
-                          <ChevronUpIcon
+                          <ArrowUpIcon
                             size={16}
-                            className={cn(
-                              { "rotate-180": isDesc },
-                              "transition-transform duration-200"
-                            )}
+                            className={cn({ "rotate-180": isDesc })}
                           />
                         )}
                       </Button>
@@ -139,26 +137,24 @@ export function DataTable<TData>({
                 data-state={
                   enableSelection && row.getIsSelected() && "selected"
                 }
-                className="fi-text-sm fi-font-medium fi-text-[#28282B]"
+                className="[&>td]:px-4"
               >
                 <>
                   {enableSelection ? (
-                    <TableCell>
-                      <span className="flex items-center">
-                        <Checkbox
-                          checked={row.getIsSelected()}
-                          onCheckedChange={(value) =>
-                            row.toggleSelected(!!value)
-                          }
-                          aria-label="Select row"
-                        />
-                      </span>
+                    <TableCell
+                      onClick={() => row.toggleSelected()}
+                      className="cursor-pointer"
+                    >
+                      <Checkbox
+                        checked={row.getIsSelected()}
+                        aria-label="Select row"
+                      />
                     </TableCell>
                   ) : null}
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className={cn("py-1", {
+                      className={cn("py-2", {
                         "max-w-3": cell.column.columnDef.meta?.action,
                         "cursor-pointer":
                           cell.column.columnDef.meta?.allowClick,
