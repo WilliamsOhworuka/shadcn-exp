@@ -15,7 +15,12 @@ import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 import { Checkbox } from "./ui/checkbox";
 import { useTableContext } from "./table-context";
-import { ArrowUpDownIcon, ArrowUpIcon, FileCode2Icon } from "lucide-react";
+import {
+  ArrowUpDownIcon,
+  ArrowUpIcon,
+  ChevronsUpDownIcon,
+  FileCode2Icon,
+} from "lucide-react";
 import {
   Empty,
   EmptyDescription,
@@ -24,12 +29,14 @@ import {
   EmptyTitle,
 } from "./ui/empty";
 import LoadingScreen from "./loading";
+import { type Table as TableType } from "@tanstack/react-table";
 
 export interface DataTableProps<TData> {
   enableSelection?: boolean;
   loading?: boolean;
   onClick?: (row: Row<TData>) => void;
   className?: string;
+  table: TableType<TData>;
 }
 
 declare module "@tanstack/react-table" {
@@ -45,9 +52,8 @@ export function DataTable<TData>({
   loading,
   onClick,
   className,
+  table,
 }: DataTableProps<TData>) {
-  const table = useTableContext<TData>();
-
   return (
     <Table className={cn("relative", className)}>
       <TableHeader>
@@ -55,7 +61,7 @@ export function DataTable<TData>({
           <TableRow
             key={headerGroup.id}
             className="font-bold border-none [&>th:first-child]:rounded-l-md [&>th]:text-gray-700
-            [&>th:last-child]:rounded-r-md [&>th]:py-2.5 [&>th]:bg-[#f7f7f7] [&>th]:px-4"
+            [&>th:last-child]:rounded-r-md [&>th]:py-2.5 [&>th]:bg-[#F6F8FA] [&>th]:px-4"
           >
             {enableSelection ? (
               <TableHead>
@@ -81,7 +87,7 @@ export function DataTable<TData>({
                 return (
                   <TableHead
                     key={header.id}
-                    className="text-base whitespace-nowrap font-semibold"
+                    className="text-sm whitespace-nowrap font-medium"
                   >
                     {header.column.columnDef.enableSorting ? (
                       <Button
@@ -104,7 +110,7 @@ export function DataTable<TData>({
                               header.getContext()
                             )}
                         {!isAsc && !isDesc ? (
-                          <ArrowUpDownIcon size={16} />
+                          <ChevronsUpDownIcon />
                         ) : (
                           <ArrowUpIcon
                             size={16}
@@ -143,18 +149,20 @@ export function DataTable<TData>({
                   {enableSelection ? (
                     <TableCell
                       onClick={() => row.toggleSelected()}
-                      className="cursor-pointer"
+                      className="cursor-pointer px-0!"
                     >
-                      <Checkbox
-                        checked={row.getIsSelected()}
-                        aria-label="Select row"
-                      />
+                      <div className="bg-white px-4 py-2">
+                        <Checkbox
+                          checked={row.getIsSelected()}
+                          aria-label="Select row"
+                        />
+                      </div>
                     </TableCell>
                   ) : null}
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className={cn("py-2", {
+                      className={cn("px-0!", {
                         "max-w-3": cell.column.columnDef.meta?.action,
                         "cursor-pointer":
                           cell.column.columnDef.meta?.allowClick,
@@ -165,10 +173,12 @@ export function DataTable<TData>({
                           : undefined
                       }
                     >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
+                      <div className="bg-white px-4 py-2">
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </div>
                     </TableCell>
                   ))}
                 </>
